@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudQuest — Ranking Global</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body class="ranking-page">
+
+  <div class="ranking-container">
+    <div class="ranking-header">
+      <button class="btn-back" onclick="window.location.href='index.html'">← Volver</button>
+      <h1 class="ranking-title">🏆 Ranking Global</h1>
+      <button class="btn-refresh" onclick="loadRanking()">↻ Actualizar</button>
+    </div>
+
+    <div class="ranking-podium" id="rankingPodium">
+      <!-- Top 3 injected by JS -->
+    </div>
+
+    <div class="ranking-table-wrap">
+      <table class="ranking-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Jugador</th>
+            <th>Score</th>
+            <th>Correctas</th>
+            <th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody id="rankingBody">
+          <tr><td colspan="5" class="loading-row">Cargando ranking...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ranking-footer">
+      <p>Ranking powered by <strong>Amazon DynamoDB</strong> + <strong>AWS Lambda</strong></p>
+      <button class="btn-play" onclick="window.location.href='index.html'">⚡ Jugar ahora</button>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    async function loadRanking() {
+      const body = document.getElementById('rankingBody');
+      const podium = document.getElementById('rankingPodium');
+      body.innerHTML = '<tr><td colspan="5" class="loading-row">⏳ Cargando...</td></tr>';
+
+      try {
+        const data = await API.getRanking();
+        renderRanking(data);
+      } catch(e) {
+        // Fallback: show demo data if API not configured yet
+        renderRanking(getDemoRanking());
+      }
+    }
+
+    function getDemoRanking() {
+      return [
+        { playerName: 'CloudMaster', score: 2850, correct: 14, date: '2024-12-13' },
+        { playerName: 'DevNinja', score: 2600, correct: 13, date: '2024-12-13' },
+        { playerName: 'ByteWizard', score: 2400, correct: 12, date: '2024-12-12' },
+        { playerName: 'AWSHero', score: 2200, correct: 11, date: '2024-12-12' },
+        { playerName: 'CodeStorm', score: 1900, correct: 10, date: '2024-12-11' },
+      ];
+    }
+
+    function renderRanking(entries) {
+      const podium = document.getElementById('rankingPodium');
+      const body = document.getElementById('rankingBody');
+
+      // Podium top 3
+      const medals = ['🥇','🥈','🥉'];
+      const podiumClasses = ['first','second','third'];
+      const top3 = entries.slice(0, 3);
+
+      podium.innerHTML = top3.map((e, i) => `
+        <div class="podium-item podium-${podiumClasses[i]}">
+          <span class="podium-medal">${medals[i]}</span>
+          <span class="podium-name">${escHtml(e.playerName)}</span>
+          <span class="podium-score">${e.score.toLocaleString()}</span>
+        </div>
+      `).join('');
+
+      // Full table
+      if (entries.length === 0) {
+        body.innerHTML = '<tr><td colspan="5" class="loading-row">Sin entradas aún. ¡Sé el primero!</td></tr>';
+        return;
+      }
+
+      body.innerHTML = entries.map((e, i) => `
+        <tr class="${i < 3 ? 'top-row' : ''}">
+          <td class="rank-num">${i + 1}</td>
+          <td class="rank-name">${escHtml(e.playerName)}</td>
+          <td class="rank-score">${e.score.toLocaleString()}</td>
+          <td class="rank-correct">${e.correct ?? '-'}</td>
+          <td class="rank-date">${e.date ?? '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    loadRanking();
+  </script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudQuest — Jugando</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="game-page">
+
+  <div class="game-wrapper">
+
+    <!-- HUD -->
+    <header class="hud">
+      <div class="hud-left">
+        <span class="hud-logo">CQ</span>
+        <span class="hud-player" id="hudPlayer">Player</span>
+      </div>
+
+      <div class="timer-wrap">
+        <div class="timer-ring">
+          <svg viewBox="0 0 44 44">
+            <circle class="timer-bg"   cx="22" cy="22" r="18"/>
+            <circle class="timer-fill" id="timerCircle" cx="22" cy="22" r="18"/>
+          </svg>
+          <span class="timer-text" id="timerText">15</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-score">
+          <span class="score-label">SCORE</span>
+          <span class="score-val" id="scoreDisplay">0</span>
+        </div>
+        <div class="hud-lives" id="livesDisplay"></div>
+      </div>
+    </header>
+
+    <!-- Progress -->
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <span class="progress-label" id="progressLabel">1 / 15</span>
+    </div>
+
+    <!-- Category screen -->
+    <div class="category-screen hidden" id="categoryScreen">
+      <div class="cat-header">
+        <h2 class="cat-title">Elige tu categoría</h2>
+        <p class="cat-subtitle">Ronda <span id="roundNum">1</span> de 3 &nbsp;·&nbsp; 5 preguntas</p>
+      </div>
+
+      <div class="cat-grid">
+        <button class="cat-card" data-cat="cloud" id="catCloud" onclick="selectCategory('cloud')">
+          <div class="cat-card-icon">☁️</div>
+          <span class="cat-name">Cloud AWS</span>
+          <span class="cat-desc">S3, Lambda, EC2, DynamoDB y más servicios</span>
+          <span class="cat-pts">+100 pts/correcta</span>
+        </button>
+        <button class="cat-card" data-cat="code" id="catCode" onclick="selectCategory('code')">
+          <div class="cat-card-icon">💻</div>
+          <span class="cat-name">Código</span>
+          <span class="cat-desc">Algoritmos, patrones y buenas prácticas</span>
+          <span class="cat-pts">+100 pts/correcta</span>
+        </button>
+        <button class="cat-card" data-cat="ai" id="catAI" onclick="selectCategory('ai')">
+          <div class="cat-card-icon">🤖</div>
+          <span class="cat-name">IA & ML</span>
+          <span class="cat-desc">Machine Learning, LLMs y AWS AI</span>
+          <span class="cat-pts">+100 pts/correcta</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Question screen -->
+    <div class="question-screen hidden" id="questionScreen">
+
+      <div class="q-meta">
+        <span class="q-cat-pill" id="qCatPill">☁️ Cloud AWS</span>
+        <span class="q-level-pill" id="qLevelPill">NIV 1</span>
+        <span class="q-streak-pill hidden" id="qStreakPill">🔥 x3</span>
+      </div>
+
+      <div class="question-card" id="questionCard">
+        <span class="q-number" id="qNumber">PREGUNTA 1 / 15</span>
+        <p class="question-text" id="questionText">Cargando...</p>
+      </div>
+
+      <div class="options-grid" id="optionsGrid"></div>
+
+      <div class="explanation-box" id="explanationBox">
+        <span class="expl-icon" id="explIcon">💡</span>
+        <span id="explText"></span>
+      </div>
+
+      <div class="feedback-bar" id="feedbackBar">
+        <div class="feedback-left">
+          <span id="feedbackMsg"></span>
+          <span class="feedback-pts" id="feedbackPts"></span>
+        </div>
+        <button class="btn-next" id="btnNext" onclick="nextQuestion()">SIGUIENTE →</button>
+      </div>
+
+    </div>
+
+    <!-- Game Over -->
+    <div class="gameover-screen hidden" id="gameoverScreen">
+      <div class="go-emoji" id="goEmoji">🚀</div>
+      <h2 class="go-title" id="goTitle">¡Misión Completada!</h2>
+
+      <div class="go-score-box">
+        <span class="go-score-label">PUNTUACIÓN FINAL</span>
+        <span class="go-score-val" id="goScore">0</span>
+      </div>
+
+      <div class="go-stats">
+        <div class="go-stat">
+          <span class="go-stat-val" id="goCorrect" style="color:var(--green)">0</span>
+          <span class="go-stat-label">Correctas</span>
+        </div>
+        <div class="go-stat">
+          <span class="go-stat-val" id="goWrong" style="color:var(--red)">0</span>
+          <span class="go-stat-label">Incorrectas</span>
+        </div>
+        <div class="go-stat">
+          <span class="go-stat-val" id="goBestStreak" style="color:var(--amber)">0</span>
+          <span class="go-stat-label">Mejor racha</span>
+        </div>
+      </div>
+
+      <div class="go-rank-msg pending" id="goRankMsg">⏳ Guardando en ranking...</div>
+
+      <div class="go-buttons">
+        <button class="go-btn go-btn-primary" onclick="restartGame()">🔄 JUGAR DE NUEVO</button>
+        <button class="go-btn go-btn-secondary" onclick="window.location.href='ranking.html'">🏆 Ver Ranking</button>
+        <button class="go-btn go-btn-ghost" onclick="window.location.href='index.html'">🏠 Inicio</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Combo popup -->
+  <div class="combo-popup" id="comboPopup"></div>
+
+  <script src="js/questions.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

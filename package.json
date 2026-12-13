@@ -1,0 +1,15 @@
+{
+    "version":  "1.0.0",
+    "name":  "cloudquest",
+    "description":  "AWS Trivia Challenge — Hackathon AWS 2024",
+    "scripts":  {
+                    "start":  "npx serve ."
+                },
+    "keywords":  [
+                     "aws",
+                     "trivia",
+                     "game",
+                     "hackathon"
+                 ],
+    "license":  "MIT"
+}
