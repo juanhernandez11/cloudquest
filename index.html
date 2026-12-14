@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600;700&family=Material+Icons+Round&display=swap" rel="stylesheet" />
 </head>
 <body class="home-page">
 
@@ -17,13 +17,12 @@
 
     <div class="logo-area">
       <div class="logo-mark">
-        <!-- Cloud + lightning SVG logo -->
-        <svg class="logo-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg class="logo-svg" viewBox="0 0 44 44" fill="none">
           <path d="M34 22c0-5.523-4.477-10-10-10a9.978 9.978 0 00-8.138 4.19A6 6 0 1010 28h24a6 6 0 000-12z" fill="url(#cloudGrad)" opacity="0.9"/>
-          <path d="M22 15l-4 8h4l-3 8 8-10h-5l3-6z" fill="#f59e0b" opacity="0.95"/>
+          <path d="M22 15l-4 8h4l-3 8 8-10h-5l3-6z" fill="#f59e0b"/>
           <defs>
             <linearGradient id="cloudGrad" x1="10" y1="12" x2="34" y2="28" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#60a5fa"/>
+              <stop offset="0%" stop-color="#93c5fd"/>
               <stop offset="100%" stop-color="#3b82f6"/>
             </linearGradient>
           </defs>
@@ -41,15 +40,21 @@
       </p>
 
       <div class="categories-preview">
-        <span class="cat-badge cat-cloud">☁️ Cloud AWS</span>
-        <span class="cat-badge cat-code">💻 Código</span>
-        <span class="cat-badge cat-ai">🤖 IA & ML</span>
+        <span class="mui-chip cat-cloud">
+          <span class="mi">cloud</span> Cloud AWS
+        </span>
+        <span class="mui-chip cat-code">
+          <span class="mi">code</span> Código
+        </span>
+        <span class="mui-chip cat-ai">
+          <span class="mi">psychology</span> IA & ML
+        </span>
       </div>
 
       <div class="player-setup">
         <label for="playerName">Tu nombre / alias</label>
         <div class="input-wrap">
-          <span class="input-icon">▸</span>
+          <span class="mi input-icon" style="font-family:'Material Icons Round'">person</span>
           <input
             type="text"
             id="playerName"
@@ -62,12 +67,14 @@
         <span class="input-hint">Aparecerá en el ranking global</span>
       </div>
 
-      <button class="btn-start" id="btnStart" onclick="startGame()">
-        ⚡ &nbsp;INICIAR MISIÓN
+      <button class="btn-start ripple" id="btnStart" onclick="startGame()">
+        <span class="mi" style="font-family:'Material Icons Round';font-size:22px;color:rgba(0,0,0,0.65)">bolt</span>
+        INICIAR MISIÓN
       </button>
 
-      <button class="btn-ranking" onclick="window.location.href='ranking.html'">
-        🏆 &nbsp;Ver Ranking Global
+      <button class="btn-outlined ripple" onclick="window.location.href='ranking.html'">
+        <span class="mi" style="font-family:'Material Icons Round'">emoji_events</span>
+        Ver Ranking Global
       </button>
     </div>
 
@@ -86,10 +93,33 @@
       </div>
     </div>
 
-    <footer class="home-footer">
-      Construido con AWS · Hackathon 2024
-    </footer>
   </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="footer-logo">CloudQuest</span>
+        <span class="footer-sep">·</span>
+        <span style="font-size:0.72rem;color:var(--text-3)">Hackathon AWS 2024</span>
+      </div>
+      <div class="footer-stack">
+        <span class="footer-badge"><span class="mi" style="font-family:'Material Icons Round'">storage</span>Firebase</span>
+        <span class="footer-badge"><span class="mi" style="font-family:'Material Icons Round'">hub</span>GitHub Pages</span>
+        <span class="footer-badge"><span class="mi" style="font-family:'Material Icons Round'">cloud</span>AWS Ready</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/juanhernandez11/cloudquest" target="_blank" class="btn-text" style="text-decoration:none">
+          <span class="mi" style="font-family:'Material Icons Round'">code</span>
+          GitHub
+        </a>
+        <a href="ranking.html" class="btn-text" style="text-decoration:none">
+          <span class="mi" style="font-family:'Material Icons Round'">leaderboard</span>
+          Ranking
+        </a>
+      </div>
+    </div>
+  </footer>
 
   <script src="js/network.js"></script>
   <script>
