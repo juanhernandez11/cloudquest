@@ -1,15 +1,21 @@
 # CloudQuest
 
-CloudQuest es un juego de trivia en español para practicar conceptos de AWS, programación e inteligencia artificial. Cada partida combina rondas por categoría, preguntas con límite de tiempo, vidas, rachas y puntuación; al terminar, puedes consultar el ranking global.
+CloudQuest es un juego de trivia en español para practicar conceptos de AWS, programación e inteligencia artificial. Cada partida combina rondas por categoría, preguntas con límite de tiempo dinámico, vidas, rachas y puntuación; al terminar, puedes consultar el ranking global.
 
 ## El juego
 
 - 45 preguntas en total, repartidas entre 3 categorías y 5 niveles.
 - 3 rondas por partida, con 5 preguntas cada una.
-- Temporizador, vidas, bonificaciones por tiempo y combos por racha.
+- Temporizador dinámico: 15 s en nivel 1 hasta 27 s en nivel 5.
+- Vidas, bonificaciones por tiempo y combos por racha.
+- Resumen de preguntas fallidas al terminar la partida.
 - Ranking global integrado con Firebase.
 - Fondo animado con una red de nodos y conexiones.
 - Diseño adaptable a móvil y escritorio.
+
+## Jugar en línea
+
+[**→ Abrir CloudQuest**](https://juanhernandez11.github.io/cloudquest)
 
 ## Ejecutar en local
 
@@ -38,23 +44,31 @@ El comando inicia un servidor estático con `npx serve`. Abre la dirección loca
 └── ranking.html      # Tabla del ranking global
 ```
 
+## Mecánicas de puntuación
+
+La puntuación combina puntos base, tiempo restante y racha:
+
+```js
+function calcPoints(timeLeft, streak) {
+  const base        = 100;
+  const timeBonus   = timeLeft * 5;              // 0–75 pts (niv 1) hasta 0–130 pts (niv 5)
+  const streakBonus = Math.min(streak - 1, 4) * 25;  // 0–100 pts
+  return base + timeBonus + streakBonus;
+}
+```
+
+El temporizador escala con la dificultad:
+
+```js
+const timerMax = 15 + (q.level - 1) * 3; // 15 s (niv 1) → 27 s (niv 5)
+```
+
 ## Recorrido del código
 
 La selección de una categoría prepara cinco preguntas para la ronda:
 
 ```js
 G.currentQs = getQuestionsForCategory(cat).slice(0, 5);
-```
-
-La puntuación combina puntos base, tiempo restante y racha:
-
-```js
-function calcPoints(timeLeft, streak) {
-  const base = 100;
-  const timeBonus = timeLeft * 5;
-  const streakBonus = Math.min(streak - 1, 4) * 25;
-  return base + timeBonus + streakBonus;
-}
 ```
 
 La lógica completa está en [`js/game.js`](./js/game.js); el contenido de trivia está separado en [`js/questions.js`](./js/questions.js), y los componentes visuales compartidos se encuentran en [`css/style.css`](./css/style.css).

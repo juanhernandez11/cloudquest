@@ -63,6 +63,8 @@ const G = {
   timeLeft:        15,
   answered:        false,
   pendingNext:     false,      // waiting for player to tap Next
+  timerMax:        15,
+  missedQs:        [],
 };
 
 const TIMER_MAX  = 15;
@@ -220,6 +222,7 @@ function selectAnswer(selectedIdx, correctIdx) {
     G.streak = 0;
     G.wrong++;
     G.lives--;
+    G.missedQs.push({ cat: G.currentCat, text: q.text, explanation: q.explanation });
     Audio.wrong();
     showFeedback('wrong', 0, q.explanation);
   }
@@ -243,6 +246,7 @@ function timeUp(q, correctIdx) {
   G.wrong++;
   G.lives--;
   G.totalAnswered++;
+  G.missedQs.push({ cat: G.currentCat, text: q.text, explanation: q.explanation });
 
   const btns = document.querySelectorAll('.option-btn');
   btns.forEach(b => b.disabled = true);
@@ -294,6 +298,23 @@ function endGame(won) {
   document.getElementById('goWrong').textContent   = G.wrong;
   document.getElementById('goBestStreak').textContent = G.bestStreak;
 
+  // Render missed questions
+  const missedContainer = document.getElementById('goMissedQs');
+  if (G.missedQs.length > 0) {
+    missedContainer.innerHTML = `
+      <div class="go-missed-title">📋 Preguntas fallidas (${G.missedQs.length})</div>
+      ${G.missedQs.map(q => `
+        <div class="go-missed-item">
+          <div class="go-missed-q">${escHtml(q.text)}</div>
+          <div class="go-missed-exp">💡 ${escHtml(q.explanation)}</div>
+        </div>
+      `).join('')}
+    `;
+    missedContainer.classList.remove('hidden');
+  } else {
+    missedContainer.classList.add('hidden');
+  }
+
   show('gameoverScreen');
   won ? Audio.win() : Audio.gameOver();
   submitScore();
@@ -305,6 +326,7 @@ function restartGame() {
     correct: 0, wrong: 0, totalAnswered: 0, round: 1,
     usedCategories: [], currentCat: null,
     currentQs: [], qIndex: 0, answered: false, pendingNext: false,
+    timerMax: 15, missedQs: [],
   });
   renderLives();
   updateScore();
@@ -324,9 +346,10 @@ function restartGame() {
 
 // ── Timer ──────────────────────────────────────────────────────────────
 function startTimer(q, correctIdx) {
-  G.timeLeft = TIMER_MAX;
+  const timerMax = 15 + (q.level - 1) * 3; // 15s niv1 → 27s niv5
+  G.timeLeft  = timerMax;
+  G.timerMax  = timerMax;
   renderTimer();
-
   G.timerInterval = setInterval(() => {
     G.timeLeft--;
     renderTimer();
@@ -346,7 +369,7 @@ function stopTimer() {
 function renderTimer() {
   const t = G.timeLeft;
   document.getElementById('timerText').textContent = t;
-  const offset = CIRCUMF * (1 - t / TIMER_MAX);
+  const offset = CIRCUMF * (1 - t / G.timerMax);
   const circle = document.getElementById('timerCircle');
   circle.style.strokeDashoffset = offset;
   circle.className = 'timer-fill' + (t <= 5 ? ' warning' : '');

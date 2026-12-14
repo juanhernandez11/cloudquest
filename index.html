@@ -173,10 +173,10 @@
   <script>
     function startGame() {
       const name = document.getElementById('playerName').value.trim();
-      if (!name) {
+      if (name.length < 2) {
         const inp = document.getElementById('playerName');
         inp.classList.add('error');
-        inp.placeholder = '⚠️ Ingresa tu nombre primero';
+        inp.placeholder = '⚠️ Mínimo 2 caracteres';
         setTimeout(() => inp.classList.remove('error'), 600);
         return;
       }
