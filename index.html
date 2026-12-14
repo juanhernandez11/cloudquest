@@ -13,87 +13,135 @@
 
   <canvas id="networkCanvas"></canvas>
 
-  <div class="home-container">
+  <main class="home-container">
+    <div class="home-main">
 
-    <div class="logo-area">
-      <div class="logo-mark">
-        <svg class="logo-svg" viewBox="0 0 44 44" fill="none">
-          <path d="M34 22c0-5.523-4.477-10-10-10a9.978 9.978 0 00-8.138 4.19A6 6 0 1010 28h24a6 6 0 000-12z" fill="url(#cloudGrad)" opacity="0.9"/>
-          <path d="M22 15l-4 8h4l-3 8 8-10h-5l3-6z" fill="#f59e0b"/>
-          <defs>
-            <linearGradient id="cloudGrad" x1="10" y1="12" x2="34" y2="28" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#93c5fd"/>
-              <stop offset="100%" stop-color="#3b82f6"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <h1 class="game-title">Cloud<span class="accent">Quest</span></h1>
-      <p class="game-subtitle">AWS · Trivia · Challenge</p>
-    </div>
-
-    <div class="home-card">
-      <p class="home-desc">
-        Pon a prueba tus conocimientos de <strong>Cloud Computing</strong>,
-        <strong>Programación</strong> e <strong>Inteligencia Artificial</strong>.
-        Escala niveles, gana puntos y compite en el ranking global.
-      </p>
-
-      <div class="categories-preview">
-        <span class="mui-chip cat-cloud">
-          <span class="mi">cloud</span> Cloud AWS
-        </span>
-        <span class="mui-chip cat-code">
-          <span class="mi">code</span> Código
-        </span>
-        <span class="mui-chip cat-ai">
-          <span class="mi">psychology</span> IA & ML
-        </span>
-      </div>
-
-      <div class="player-setup">
-        <label for="playerName">Tu nombre / alias</label>
-        <div class="input-wrap">
-          <span class="mi input-icon" style="font-family:'Material Icons Round'">person</span>
-          <input
-            type="text"
-            id="playerName"
-            placeholder="Ej: DevMaster42"
-            maxlength="20"
-            autocomplete="off"
-            spellcheck="false"
-          />
+      <div class="logo-area">
+        <div class="logo-mark">
+          <svg class="logo-svg" viewBox="0 0 44 44" fill="none">
+            <path d="M34 22c0-5.523-4.477-10-10-10a9.978 9.978 0 00-8.138 4.19A6 6 0 1010 28h24a6 6 0 000-12z" fill="url(#cloudGrad)" opacity="0.9"/>
+            <path d="M22 15l-4 8h4l-3 8 8-10h-5l3-6z" fill="#f59e0b"/>
+            <defs>
+              <linearGradient id="cloudGrad" x1="10" y1="12" x2="34" y2="28" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#93c5fd"/>
+                <stop offset="100%" stop-color="#3b82f6"/>
+              </linearGradient>
+            </defs>
+          </svg>
         </div>
-        <span class="input-hint">Aparecerá en el ranking global</span>
+        <h1 class="game-title">Cloud<span class="accent">Quest</span></h1>
+        <p class="game-subtitle">AWS · Trivia · Challenge</p>
       </div>
 
-      <button class="btn-start ripple" id="btnStart" onclick="startGame()">
-        <span class="mi" style="font-family:'Material Icons Round';font-size:22px;color:rgba(0,0,0,0.65)">bolt</span>
-        INICIAR MISIÓN
-      </button>
+      <div class="home-card">
+        <p class="home-desc">
+          Pon a prueba tus conocimientos de <strong>Cloud Computing</strong>,
+          <strong>Programación</strong> e <strong>Inteligencia Artificial</strong>.
+          Escala niveles, gana puntos y compite en el ranking global.
+        </p>
 
-      <button class="btn-outlined ripple" onclick="window.location.href='ranking.html'">
-        <span class="mi" style="font-family:'Material Icons Round'">emoji_events</span>
-        Ver Ranking Global
-      </button>
+        <div class="player-setup">
+          <label for="playerName">Tu nombre / alias</label>
+          <div class="input-wrap">
+            <span class="mi input-icon" style="font-family:'Material Icons Round'">person</span>
+            <input
+              type="text"
+              id="playerName"
+              placeholder="Ej: DevMaster42"
+              maxlength="20"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <span class="input-hint">Aparecerá en el ranking global</span>
+        </div>
+
+        <button class="btn-start ripple" id="btnStart" onclick="startGame()">
+          <span class="mi" style="font-family:'Material Icons Round';font-size:22px;color:rgba(0,0,0,0.65)">bolt</span>
+          INICIAR MISIÓN
+        </button>
+
+        <button class="btn-outlined ripple" onclick="window.location.href='ranking.html'">
+          <span class="mi" style="font-family:'Material Icons Round'">emoji_events</span>
+          Ver Ranking Global
+        </button>
+      </div>
+
+      <div class="home-stats">
+        <div class="stat-item">
+          <span class="stat-num">45</span>
+          <span class="stat-label">Preguntas</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">3</span>
+          <span class="stat-label">Categorías</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">5</span>
+          <span class="stat-label">Niveles</span>
+        </div>
+      </div>
     </div>
 
-    <div class="home-stats">
-      <div class="stat-item">
-        <span class="stat-num">45</span>
-        <span class="stat-label">Preguntas</span>
+    <aside class="mission-panel" aria-labelledby="missionTitle">
+      <div class="mission-heading">
+        <span class="mission-kicker"><span class="mi">explore</span> CENTRO DE MISIONES</span>
+        <h2 id="missionTitle">Una partida.<br /><span>Tres mundos por explorar.</span></h2>
+        <p>Elige una categoría en cada ronda, supera cinco niveles y demuestra que tienes lo necesario para liderar la nube.</p>
       </div>
-      <div class="stat-item">
-        <span class="stat-num">3</span>
-        <span class="stat-label">Categorías</span>
-      </div>
-      <div class="stat-item">
-        <span class="stat-num">5</span>
-        <span class="stat-label">Niveles</span>
-      </div>
-    </div>
 
-  </div>
+      <div class="mission-route" aria-label="Recorrido de cinco niveles">
+        <div class="route-step">
+          <span class="route-node">01</span>
+          <span class="route-label">Inicio</span>
+        </div>
+        <div class="route-step">
+          <span class="route-node">02</span>
+          <span class="route-label">Explora</span>
+        </div>
+        <div class="route-step">
+          <span class="route-node">03</span>
+          <span class="route-label">Resuelve</span>
+        </div>
+        <div class="route-step">
+          <span class="route-node">04</span>
+          <span class="route-label">Asciende</span>
+        </div>
+        <div class="route-step">
+          <span class="route-node">05</span>
+          <span class="route-label">Conquista</span>
+        </div>
+      </div>
+
+      <div class="mission-combo">
+        <div class="combo-emblem" aria-hidden="true">
+          <span class="mi">local_fire_department</span>
+          <strong>×3</strong>
+          <span class="combo-emblem-label">RACHA</span>
+        </div>
+        <div class="combo-copy">
+          <span class="mission-eyebrow">MANTÉN EL IMPULSO</span>
+          <h3>Activa tu combo</h3>
+          <p>Encadena respuestas correctas para activar la racha y sumar puntos extra.</p>
+        </div>
+      </div>
+
+      <div class="mission-categories">
+        <span class="mission-eyebrow">ELIGE TU RUTA</span>
+        <div class="categories-preview">
+          <span class="mui-chip cat-cloud">
+            <span class="mi">cloud</span> Cloud AWS
+          </span>
+          <span class="mui-chip cat-code">
+            <span class="mi">code</span> Código
+          </span>
+          <span class="mui-chip cat-ai">
+            <span class="mi">psychology</span> IA & ML
+          </span>
+        </div>
+      </div>
+    </aside>
+  </main>
 
   <!-- Footer -->
   <footer class="site-footer">
@@ -101,20 +149,20 @@
       <div class="footer-brand">
         <span class="footer-logo">CloudQuest</span>
         <span class="footer-sep">·</span>
-        <span style="font-size:0.72rem;color:var(--text-3)">Hackathon AWS 2024</span>
+        <span class="footer-caption">Hackathon AWS 2024</span>
       </div>
       <div class="footer-stack">
-        <span class="footer-badge"><span class="mi" style="font-family:'Material Icons Round'">storage</span>Firebase</span>
-        <span class="footer-badge"><span class="mi" style="font-family:'Material Icons Round'">hub</span>GitHub Pages</span>
-        <span class="footer-badge"><span class="mi" style="font-family:'Material Icons Round'">cloud</span>AWS Ready</span>
+        <span class="footer-badge"><span class="mi">storage</span>Firebase</span>
+        <span class="footer-badge"><span class="mi">hub</span>GitHub Pages</span>
+        <span class="footer-badge"><span class="mi">cloud</span>AWS Ready</span>
       </div>
       <div class="footer-links">
-        <a href="https://github.com/juanhernandez11/cloudquest" target="_blank" class="btn-text" style="text-decoration:none">
-          <span class="mi" style="font-family:'Material Icons Round'">code</span>
+        <a href="https://github.com/juanhernandez11/cloudquest" target="_blank" rel="noopener noreferrer" class="btn-text">
+          <span class="mi">code</span>
           GitHub
         </a>
-        <a href="ranking.html" class="btn-text" style="text-decoration:none">
-          <span class="mi" style="font-family:'Material Icons Round'">leaderboard</span>
+        <a href="ranking.html" class="btn-text">
+          <span class="mi">leaderboard</span>
           Ranking
         </a>
       </div>
