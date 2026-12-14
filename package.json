@@ -1,15 +1,16 @@
 {
-    "version":  "1.0.0",
-    "name":  "cloudquest",
-    "description":  "AWS Trivia Challenge — Hackathon AWS 2024",
-    "scripts":  {
-                    "start":  "npx serve ."
-                },
-    "keywords":  [
-                     "aws",
-                     "trivia",
-                     "game",
-                     "hackathon"
-                 ],
-    "license":  "MIT"
+  "version": "1.0.0",
+  "name": "cloudquest",
+  "description": "AWS Trivia Challenge — Hackathon AWS 2024",
+  "scripts": {
+    "build": "npx postcss css/style.css -o css/style.min.css",
+    "start": "npm run build && npx serve ."
+  },
+  "keywords": ["aws", "trivia", "game", "hackathon"],
+  "license": "MIT",
+  "devDependencies": {
+    "cssnano": "^7.0.0",
+    "postcss": "^8.0.0",
+    "postcss-cli": "^11.0.0"
+  }
 }
