@@ -43,30 +43,28 @@
     </div>
   </div>
 
-  <script src="js/api.js"></script>
+  <!-- Firebase CDN (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <script src="js/firebase.js"></script>
   <script>
     async function loadRanking() {
       const body = document.getElementById('rankingBody');
       const podium = document.getElementById('rankingPodium');
-      body.innerHTML = '<tr><td colspan="5" class="loading-row">⏳ Cargando...</td></tr>';
+      body.innerHTML = '<tr><td colspan="5" class="loading-row">⏳ Cargando ranking...</td></tr>';
+      podium.innerHTML = '';
 
       try {
-        const data = await API.getRanking();
+        const data = await API.getRanking(20);
+        if (data.length === 0) {
+          body.innerHTML = '<tr><td colspan="5" class="loading-row">Sin entradas aún. ¡Sé el primero!</td></tr>';
+          return;
+        }
         renderRanking(data);
       } catch(e) {
-        // Fallback: show demo data if API not configured yet
-        renderRanking(getDemoRanking());
+        body.innerHTML = `<tr><td colspan="5" class="loading-row">⚠️ Error cargando ranking: ${e.message}</td></tr>`;
       }
-    }
-
-    function getDemoRanking() {
-      return [
-        { playerName: 'CloudMaster', score: 2850, correct: 14, date: '2024-12-13' },
-        { playerName: 'DevNinja', score: 2600, correct: 13, date: '2024-12-13' },
-        { playerName: 'ByteWizard', score: 2400, correct: 12, date: '2024-12-12' },
-        { playerName: 'AWSHero', score: 2200, correct: 11, date: '2024-12-12' },
-        { playerName: 'CodeStorm', score: 1900, correct: 10, date: '2024-12-11' },
-      ];
     }
 
     function renderRanking(entries) {
