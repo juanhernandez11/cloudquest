@@ -11,12 +11,24 @@
 </head>
 <body class="home-page">
 
-  <div class="bg-particles" id="bgParticles"></div>
+  <canvas id="networkCanvas"></canvas>
 
   <div class="home-container">
 
     <div class="logo-area">
-      <span class="cloud-icon">☁️</span>
+      <div class="logo-mark">
+        <!-- Cloud + lightning SVG logo -->
+        <svg class="logo-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M34 22c0-5.523-4.477-10-10-10a9.978 9.978 0 00-8.138 4.19A6 6 0 1010 28h24a6 6 0 000-12z" fill="url(#cloudGrad)" opacity="0.9"/>
+          <path d="M22 15l-4 8h4l-3 8 8-10h-5l3-6z" fill="#f59e0b" opacity="0.95"/>
+          <defs>
+            <linearGradient id="cloudGrad" x1="10" y1="12" x2="34" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#60a5fa"/>
+              <stop offset="100%" stop-color="#3b82f6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
       <h1 class="game-title">Cloud<span class="accent">Quest</span></h1>
       <p class="game-subtitle">AWS · Trivia · Challenge</p>
     </div>
@@ -25,7 +37,7 @@
       <p class="home-desc">
         Pon a prueba tus conocimientos de <strong>Cloud Computing</strong>,
         <strong>Programación</strong> e <strong>Inteligencia Artificial</strong>.
-        Escala niveles, gana puntos y sube al ranking global.
+        Escala niveles, gana puntos y compite en el ranking global.
       </p>
 
       <div class="categories-preview">
@@ -37,7 +49,7 @@
       <div class="player-setup">
         <label for="playerName">Tu nombre / alias</label>
         <div class="input-wrap">
-          <span class="input-icon">👤</span>
+          <span class="input-icon">▸</span>
           <input
             type="text"
             id="playerName"
@@ -79,24 +91,8 @@
     </footer>
   </div>
 
+  <script src="js/network.js"></script>
   <script>
-    // Particles
-    const container = document.getElementById('bgParticles');
-    const symbols = ['◆','○','△','◇','⬡','⬢','▷','◁'];
-    for (let i = 0; i < 28; i++) {
-      const p = document.createElement('div');
-      p.className = 'particle';
-      p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-      p.style.cssText = `
-        left: ${Math.random() * 100}vw;
-        animation-delay: ${Math.random() * 18}s;
-        animation-duration: ${14 + Math.random() * 12}s;
-        font-size: ${10 + Math.random() * 14}px;
-        color: rgba(${Math.random() > 0.5 ? '245,158,11' : '59,130,246'}, ${0.06 + Math.random() * 0.08});
-      `;
-      container.appendChild(p);
-    }
-
     function startGame() {
       const name = document.getElementById('playerName').value.trim();
       if (!name) {
@@ -109,7 +105,6 @@
       localStorage.setItem('cq_player', name);
       window.location.href = 'game.html';
     }
-
     document.getElementById('playerName').addEventListener('keydown', e => {
       if (e.key === 'Enter') startGame();
     });
