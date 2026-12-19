@@ -27,11 +27,9 @@
     if (!button) return;
 
     const isDark = root.dataset.theme === 'dark';
-    const icon = button.querySelector('.theme-toggle-icon');
     button.setAttribute('aria-label', isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
     button.setAttribute('aria-pressed', isDark ? 'true' : 'false');
     button.title = isDark ? 'Activar modo claro' : 'Activar modo oscuro';
-    if (icon) icon.textContent = isDark ? '☀️' : '🌙';
   }
 
   function saveTheme(theme) {

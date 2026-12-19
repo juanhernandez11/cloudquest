@@ -63,6 +63,7 @@ const G = {
   timeLeft:        15,
   answered:        false,
   pendingNext:     false,      // waiting for player to tap Next
+  correctIdx:      null,
 };
 
 const TIMER_MAX  = 15;
@@ -82,6 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateProgress();
   showCategoryScreen();
   Audio.start();
+  document.addEventListener('keydown', handleGameShortcut);
 });
 
 // ── Screen helpers ─────────────────────────────────────────────────────
@@ -154,9 +156,9 @@ function loadQuestion() {
 
   // Meta pills
   const catInfo = {
-    cloud: { label: '☁️ Cloud AWS', cls: 'cloud' },
-    code:  { label: '💻 Código',    cls: 'code'  },
-    ai:    { label: '🤖 IA & ML',   cls: 'ai'    },
+    cloud: { label: 'Cloud AWS', cls: 'cloud' },
+    code:  { label: 'Código',    cls: 'code'  },
+    ai:    { label: 'IA & ML',   cls: 'ai'    },
   };
   const pill = document.getElementById('qCatPill');
   pill.textContent = catInfo[G.currentCat].label;
@@ -167,7 +169,7 @@ function loadQuestion() {
   // Streak pill
   const streakPill = document.getElementById('qStreakPill');
   if (G.streak >= 3) {
-    streakPill.textContent = `🔥 Racha ×${G.streak}`;
+    streakPill.textContent = `Racha ×${G.streak}`;
     streakPill.classList.remove('hidden');
   } else {
     streakPill.classList.add('hidden');
@@ -182,6 +184,7 @@ function loadQuestion() {
   const opts = q.options.map((text, i) => ({ text, orig: i }));
   const shuffled = shuffleArray(opts);
   const correctIdx = shuffled.findIndex(o => o.orig === q.correct);
+  G.correctIdx = correctIdx;
 
   const labels = ['A', 'B', 'C', 'D'];
   document.getElementById('optionsGrid').innerHTML = shuffled.map((opt, i) => `
@@ -189,6 +192,8 @@ function loadQuestion() {
       class="option-btn"
       data-label="${labels[i]}"
       data-index="${i}"
+      aria-label="${labels[i]}: ${escHtml(opt.text)}"
+      aria-keyshortcuts="${labels[i]} ${i + 1}"
       onclick="selectAnswer(${i}, ${correctIdx})"
     >${escHtml(opt.text)}</button>
   `).join('');
@@ -295,7 +300,46 @@ function endGame(won) {
   hide('questionScreen');
   hide('categoryScreen');
 
-  document.getElementById('goEmoji').textContent   = won ? '🚀' : '💀';
+  const el = document.getElementById('goEmoji');
+  el.innerHTML = won
+    ? `<svg viewBox="0 0 24 24" aria-hidden="true">
+        <!-- cuerpo del cohete -->
+        <path d="M12 2C9 5 7 9 7 13h10c0-4-2-8-5-11Z"/>
+        <!-- aletas -->
+        <path d="M7 13l-3 3 2 1M17 13l3 3-2 1"/>
+        <!-- llama -->
+        <path d="M10 17c0 2 .5 3.5 2 4 1.5-.5 2-2 2-4"/>
+        <!-- ventana -->
+        <circle cx="12" cy="10" r="1.5" fill="var(--amber)" stroke="none"/>
+      </svg>`
+    : `<svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="11" r="8"/>
+        <path d="M8 9.5h.01M16 9.5h.01"/>
+        <path d="M9 15c1-1.5 5-1.5 6 0"/>
+      </svg>`;
+
+  // Círculo amber para win, rojo para lose
+  if (won) {
+    el.style.cssText = `
+      border-color: rgba(245,158,11,0.45);
+      background: radial-gradient(circle, rgba(245,158,11,0.18), rgba(245,158,11,0.03) 72%);
+      box-shadow: 0 0 48px rgba(245,158,11,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+    `;
+    el.querySelector('svg').style.stroke = 'var(--amber)';
+  } else {
+    el.style.cssText = `
+      border-color: rgba(239,68,68,0.45);
+      background: radial-gradient(circle, rgba(239,68,68,0.18), rgba(239,68,68,0.03) 72%);
+      box-shadow: 0 0 48px rgba(239,68,68,0.25), inset 0 1px 0 rgba(255,255,255,0.08);
+    `;
+    el.querySelector('svg').style.stroke = 'var(--red)';
+  }
+
+  // Forzar re-trigger de animación iconBounce
+  el.classList.remove('bounce-ready');
+  void el.offsetWidth;
+  el.classList.add('bounce-ready');
+
   document.getElementById('goTitle').textContent   = won ? '¡Misión Completada!' : 'Game Over';
   document.getElementById('goScore').textContent   = G.score.toLocaleString();
   document.getElementById('goCorrect').textContent = G.correct;
@@ -312,12 +356,16 @@ function restartGame() {
     score: 0, lives: 3, streak: 0, bestStreak: 0,
     correct: 0, wrong: 0, totalAnswered: 0, round: 1,
     usedCategories: [], currentCat: null,
-    currentQs: [], qIndex: 0, answered: false, pendingNext: false,
+    currentQs: [], qIndex: 0, answered: false, pendingNext: false, correctIdx: null,
   });
   renderLives();
   updateScore();
   updateProgress();
   hide('gameoverScreen');
+
+  // Reset goEmoji styles for next game
+  const goEmoji = document.getElementById('goEmoji');
+  if (goEmoji) { goEmoji.style.cssText = ''; goEmoji.innerHTML = ''; }
 
   // Reset category buttons
   ['cloud','code','ai'].forEach(cat => {
@@ -353,6 +401,30 @@ function startTimer(q, correctIdx) {
 function stopTimer() {
   clearInterval(G.timerInterval);
   G.timerInterval = null;
+}
+
+function handleGameShortcut(e) {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+
+  const key = e.key.toUpperCase();
+  const questionScreen = document.getElementById('questionScreen');
+  if (!questionScreen.classList.contains('hidden') && !G.answered) {
+    let index = -1;
+    if (/^[A-D]$/.test(key)) index = key.charCodeAt(0) - 65;
+    if (/^[1-4]$/.test(key)) index = Number(key) - 1;
+
+    if (index >= 0 && G.correctIdx !== null) {
+      e.preventDefault();
+      selectAnswer(index, G.correctIdx);
+      return;
+    }
+  }
+
+  if (key === 'ENTER' && G.pendingNext && !questionScreen.classList.contains('hidden')) {
+    e.preventDefault();
+    nextQuestion();
+  }
 }
 
 function renderTimer() {
@@ -411,22 +483,22 @@ function showFeedback(type, pts, explanation) {
 
   if (type === 'correct') {
     fb.className = 'feedback-bar show correct-fb';
-    msg.textContent = '✅  ¡Correcto!';
+    msg.textContent = 'Correcto';
     ptsEl.textContent = `+${pts} pts`;
     expl.className = 'explanation-box visible expl-correct';
-    explIcn.textContent = '💡';
+    explIcn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4m-6-8a7 7 0 1 1 10 0c-1.2 1-2 2.2-2 4H10c0-1.8-.8-3-2-4Z"/></svg>';
   } else if (type === 'wrong') {
     fb.className = 'feedback-bar show wrong-fb';
-    msg.textContent = '❌  Incorrecto';
+    msg.textContent = 'Incorrecto';
     ptsEl.textContent = '';
     expl.className = 'explanation-box visible expl-wrong';
-    explIcn.textContent = '📖';
+    explIcn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 5a3 3 0 0 1 3-3h5v17H7a3 3 0 0 0-3 3V5Zm16 0a3 3 0 0 0-3-3h-5v17h5a3 3 0 0 1 3 3V5Z"/></svg>';
   } else {
     fb.className = 'feedback-bar show timeout-fb';
-    msg.textContent = '⏰  ¡Tiempo!';
+    msg.textContent = 'Tiempo agotado';
     ptsEl.textContent = '';
     expl.className = 'explanation-box visible expl-wrong';
-    explIcn.textContent = '📖';
+    explIcn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 5a3 3 0 0 1 3-3h5v17H7a3 3 0 0 0-3 3V5Zm16 0a3 3 0 0 0-3-3h-5v17h5a3 3 0 0 1 3 3V5Z"/></svg>';
   }
 
   explTxt.textContent = explanation || '';
@@ -436,9 +508,9 @@ function showFeedback(type, pts, explanation) {
 function showCombo(streak) {
   if (streak < 3) return;
   const el = document.getElementById('comboPopup');
-  const msgs = { 3:'🔥 RACHA', 4:'⚡ IMPARABLE', 5:'💥 LEGENDARIO' };
+  const msgs = { 3:'Racha ×3', 4:'Imparable', 5:'Legendario' };
   const color = { 3:'#f97316', 4:'#3b82f6', 5:'#a855f7' };
-  el.textContent = msgs[streak] || `🚀 ×${streak}`;
+  el.textContent = msgs[streak] || `Racha ×${streak}`;
   el.style.color = color[streak] || '#a855f7';
   el.classList.remove('show');
   void el.offsetWidth;
@@ -466,14 +538,14 @@ async function submitScore() {
     });
     if (res.ok === false && res.reason === 'no-api') {
       msgEl.className = 'go-rank-msg pending';
-      msgEl.textContent = '⚠️ Ranking offline — configura API Gateway';
+      msgEl.textContent = 'Ranking offline — configura API Gateway';
     } else {
       msgEl.className = 'go-rank-msg';
-      msgEl.textContent = '✅ Guardado en el Ranking Global';
+      msgEl.textContent = 'Guardado en el Ranking Global';
     }
   } catch {
     msgEl.className = 'go-rank-msg pending';
-    msgEl.textContent = '⚠️ No se pudo guardar — sin conexión';
+    msgEl.textContent = 'No se pudo guardar — sin conexión';
   }
 }
 

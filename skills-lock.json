@@ -1,0 +1,96 @@
+{
+  "skills": {
+    "design-everyday-things": {
+      "commit": "a060189f9381540537d899f44761ed08e5e7fa53",
+      "computedHash": "9f9c5244747d6a16c0fef27c960e96f436e4eedba17356783e905bcad2a9423f",
+      "skillPath": "design-everyday-things/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "design-taste-frontend": {
+      "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+      "computedHash": "885144af31d84c86a175239f5afed5a1873440fb5238efd2c8ea100b48f9d445",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "high-perf-browser": {
+      "commit": "a060189f9381540537d899f44761ed08e5e7fa53",
+      "computedHash": "a6475e2acaa6bbcb0f44c2e5a3eb88d39c097d1a23514daf6c051f927ce6b155",
+      "skillPath": "high-perf-browser/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "hillclimb": {
+      "commit": "a060189f9381540537d899f44761ed08e5e7fa53",
+      "computedHash": "2967ee45e7f32e19d41b87b55d684bcd5cfe69156717b5f66bc62defa8089ae2",
+      "skillPath": "hillclimb/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "impeccable": {
+      "commit": "46fe6de8d5e75961bf8c950f2b6126ca9044c7a6",
+      "computedHash": "b8aa2b17eacffd2d44122e1fe104c456d1998e3a8272a8ad33329980e9b2113a",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
+    "improve-app": {
+      "commit": "a060189f9381540537d899f44761ed08e5e7fa53",
+      "computedHash": "cc5d6d3936b2b8de9e6bc0f69d62be57ff185ab8b241425440d86249bd9f2fb8",
+      "skillPath": "improve-app/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "microinteractions": {
+      "commit": "a060189f9381540537d899f44761ed08e5e7fa53",
+      "computedHash": "b700f050fe93f71f4588d0a8ec9992c5d7476128b16fcd011268f884010d6292",
+      "skillPath": "microinteractions/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "refactoring-ui": {
+      "commit": "a060189f9381540537d899f44761ed08e5e7fa53",
+      "computedHash": "d995183dd20c1685f8eda5bc6a9f537846354589026d64bc3aac80c2e7e8ce6b",
+      "skillPath": "refactoring-ui/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "steve-jobs-design-review": {
+      "commit": "a060189f9381540537d899f44761ed08e5e7fa53",
+      "computedHash": "f4ef378ab197156d6b9ecdd0d5a992dcf0711c31428c2ea777558fdff9a23187",
+      "skillPath": "steve-jobs-design-review/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "taste-copywriting": {
+      "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+      "computedHash": "a28154560b68fb4e0c659df38eee0569394133d0bb15ab16b6d527a295ed11b0",
+      "skillPath": "skills/taste-copywriting/SKILL.md",
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "top-design": {
+      "commit": "a060189f9381540537d899f44761ed08e5e7fa53",
+      "computedHash": "f1ec5a378ec08a104b63fbb934956614869bbb74361cf7057943a8e6c35b2e80",
+      "skillPath": "top-design/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "ux-heuristics": {
+      "commit": "a060189f9381540537d899f44761ed08e5e7fa53",
+      "computedHash": "42bf5673212445b63ec0db611cfef58429946b9038b8ba9a6d4397d6161ff93c",
+      "skillPath": "ux-heuristics/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "web-typography": {
+      "commit": "a060189f9381540537d899f44761ed08e5e7fa53",
+      "computedHash": "dec11effdd7686fbbf0efda5e41ce2a5681a2f83b339bcec9ca41bf855b1841f",
+      "skillPath": "web-typography/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
