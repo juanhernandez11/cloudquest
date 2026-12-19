@@ -4,11 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CloudQuest — AWS Trivia Challenge</title>
+  <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 </head>
 <body class="home-page">
+
+  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Cambiar tema">
+    <span class="theme-toggle-icon" aria-hidden="true">☀️</span>
+  </button>
 
   <div class="bg-particles" id="bgParticles"></div>
 
@@ -21,6 +26,11 @@
     </div>
 
     <div class="home-card">
+      <div class="mission-status" aria-label="Resumen de la misión">
+        <span class="mission-status-dot" aria-hidden="true"></span>
+        <span><strong>3 rondas</strong> · 5 preguntas por ronda</span>
+      </div>
+
       <p class="home-desc">
         Pon a prueba tus conocimientos de <strong>Cloud Computing</strong>,
         <strong>Programación</strong> e <strong>Inteligencia Artificial</strong>.
@@ -49,11 +59,11 @@
         <span class="input-hint">Aparecerá en el ranking global</span>
       </div>
 
-      <button class="btn-start" id="btnStart" onclick="startGame()">
+      <button class="btn-start" id="btnStart" type="button" onclick="startGame()">
         ⚡ &nbsp;INICIAR MISIÓN
       </button>
 
-      <button class="btn-ranking" onclick="window.location.href='ranking.html'">
+      <button class="btn-ranking" type="button" onclick="window.location.href='ranking.html'">
         🏆 &nbsp;Ver Ranking Global
       </button>
     </div>

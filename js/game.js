@@ -66,7 +66,12 @@ const G = {
 };
 
 const TIMER_MAX  = 15;
-const CIRCUMF    = 113;        // 2π × r=18
+const CIRCUMF    = 100;        // SVG pathLength normalized to 100
+const CATEGORY_IDS = {
+  cloud: 'catCloud',
+  code: 'catCode',
+  ai: 'catAI',
+};
 
 // ── Boot ───────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -93,12 +98,15 @@ function showCategoryScreen() {
 
   // Disable already-used categories
   ['cloud','code','ai'].forEach(cat => {
-    const btn = document.getElementById('cat' + cat.charAt(0).toUpperCase() + cat.slice(1));
+    const btn = document.getElementById(CATEGORY_IDS[cat]);
     if (!btn) return;
     if (G.usedCategories.includes(cat)) {
       btn.disabled = true;
+      btn.setAttribute('aria-disabled', 'true');
       btn.style.opacity = '0.35';
       btn.style.cursor = 'not-allowed';
+    } else {
+      btn.removeAttribute('aria-disabled');
     }
   });
 }
@@ -313,9 +321,13 @@ function restartGame() {
 
   // Reset category buttons
   ['cloud','code','ai'].forEach(cat => {
-    const id = 'cat' + cat.charAt(0).toUpperCase() + cat.slice(1);
-    const btn = document.getElementById(id);
-    if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.style.cursor = ''; }
+    const btn = document.getElementById(CATEGORY_IDS[cat]);
+    if (btn) {
+      btn.disabled = false;
+      btn.removeAttribute('aria-disabled');
+      btn.style.opacity = '';
+      btn.style.cursor = '';
+    }
   });
 
   showCategoryScreen();
@@ -345,7 +357,9 @@ function stopTimer() {
 
 function renderTimer() {
   const t = G.timeLeft;
+  const timer = document.querySelector('.timer-wrap');
   document.getElementById('timerText').textContent = t;
+  timer.setAttribute('aria-label', `Tiempo restante: ${t} segundos`);
   const offset = CIRCUMF * (1 - t / TIMER_MAX);
   const circle = document.getElementById('timerCircle');
   circle.style.strokeDashoffset = offset;
@@ -378,7 +392,10 @@ function renderLives() {
 
 function updateProgress() {
   const pct = (G.totalAnswered / G.totalQuestions) * 100;
+  const track = document.getElementById('progressTrack');
   document.getElementById('progressFill').style.width = pct + '%';
+  track.setAttribute('aria-valuenow', G.totalAnswered);
+  track.setAttribute('aria-valuetext', `${G.totalAnswered} de ${G.totalQuestions} preguntas`);
   document.getElementById('progressLabel').textContent =
     `${G.totalAnswered} / ${G.totalQuestions}`;
 }

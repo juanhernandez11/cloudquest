@@ -12,6 +12,7 @@ CloudQuest es un juego de trivia en español para practicar conceptos de AWS, pr
 - Ranking global integrado con Firebase.
 - Fondo animado con una red de nodos y conexiones.
 - Diseño adaptable a móvil y escritorio.
+- Modo día/noche persistente con transición circular desde la esquina.
 
 ## Jugar en línea
 
