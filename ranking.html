@@ -4,35 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CloudQuest — Ranking Global</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="css/style.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600;700&family=Material+Icons+Round&display=swap" rel="stylesheet" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 </head>
 <body class="ranking-page">
 
-  <canvas id="networkCanvas"></canvas>
+  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Cambiar tema">
+    <span class="theme-toggle-icon" aria-hidden="true">☀️</span>
+  </button>
 
   <div class="ranking-container">
-
     <div class="ranking-header">
-      <button class="btn-nav btn-text ripple" onclick="window.location.href='index.html'">
-        <span class="mi" style="font-family:'Material Icons Round'">arrow_back</span>
-        Volver
-      </button>
-      <h1 class="ranking-title">
-        <span class="mi" style="font-family:'Material Icons Round';vertical-align:middle;margin-right:8px;color:var(--amber)">emoji_events</span>
-        Ranking Global
-      </h1>
-      <button class="btn-nav btn-text ripple" onclick="loadRanking()">
-        <span class="mi" style="font-family:'Material Icons Round'">refresh</span>
-        Actualizar
-      </button>
+      <button class="btn-back" type="button" aria-label="Volver al inicio" onclick="window.location.href='index.html'">← Volver</button>
+      <h1 class="ranking-title">🏆 Ranking Global</h1>
+      <button class="btn-refresh" type="button" aria-label="Actualizar ranking" onclick="loadRanking()">↻ Actualizar</button>
     </div>
 
-    <div class="ranking-podium" id="rankingPodium"></div>
+    <div class="ranking-podium" id="rankingPodium">
+      <!-- Top 3 injected by JS -->
+    </div>
 
     <div class="ranking-table-wrap">
       <table class="ranking-table">
+        <caption class="sr-only">Top 20 jugadores de CloudQuest</caption>
         <thead>
           <tr>
             <th>#</th>
@@ -43,97 +38,80 @@
           </tr>
         </thead>
         <tbody id="rankingBody">
-          <tr><td colspan="5" class="loading-row">⏳ Cargando ranking...</td></tr>
+          <tr><td colspan="5" class="loading-row">Cargando ranking...</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="ranking-footer">
-      <p>Ranking powered by <strong>Firebase Firestore</strong> · Arquitectura <strong>AWS</strong></p>
-      <button class="btn-fab ripple" onclick="window.location.href='index.html'">
-        <span class="mi" style="font-family:'Material Icons Round'">bolt</span>
-        JUGAR AHORA
-      </button>
+      <p>Ranking powered by <strong>Amazon DynamoDB</strong> + <strong>AWS Lambda</strong></p>
+      <button class="btn-play" type="button" onclick="window.location.href='index.html'">⚡ Jugar ahora</button>
     </div>
-
   </div>
 
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <span class="footer-logo">CloudQuest</span>
-        <span class="footer-sep">·</span>
-        <span style="font-size:0.72rem;color:var(--text-3)">Hackathon AWS 2024</span>
-      </div>
-      <div class="footer-stack">
-        <span class="footer-badge">Firebase</span>
-        <span class="footer-badge">GitHub Pages</span>
-        <span class="footer-badge">AWS Architecture</span>
-      </div>
-      <div class="footer-links">
-        <a href="index.html" class="btn-text" style="text-decoration:none">
-          <span class="mi" style="font-family:'Material Icons Round'">home</span>
-          Inicio
-        </a>
-        <a href="https://github.com/juanhernandez11/cloudquest" target="_blank" class="btn-text" style="text-decoration:none">
-          <span class="mi" style="font-family:'Material Icons Round'">code</span>
-          GitHub
-        </a>
-      </div>
-    </div>
-  </footer>
+  <!-- Firebase CDN (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
   <script src="js/firebase.js"></script>
   <script>
     async function loadRanking() {
-      const body   = document.getElementById('rankingBody');
+      const body = document.getElementById('rankingBody');
       const podium = document.getElementById('rankingPodium');
-      body.innerHTML = '<tr><td colspan="5" class="loading-row">⏳ Cargando...</td></tr>';
+      body.innerHTML = '<tr><td colspan="5" class="loading-row">⏳ Cargando ranking...</td></tr>';
       podium.innerHTML = '';
+
       try {
         const data = await API.getRanking(20);
-        if (!data.length) {
+        if (data.length === 0) {
           body.innerHTML = '<tr><td colspan="5" class="loading-row">Sin entradas aún. ¡Sé el primero!</td></tr>';
           return;
         }
         renderRanking(data);
       } catch(e) {
-        body.innerHTML = `<tr><td colspan="5" class="loading-row">⚠️ ${e.message}</td></tr>`;
+        body.innerHTML = `<tr><td colspan="5" class="loading-row">⚠️ Error cargando ranking: ${e.message}</td></tr>`;
       }
     }
 
     function renderRanking(entries) {
       const podium = document.getElementById('rankingPodium');
-      const body   = document.getElementById('rankingBody');
-      const medals  = ['🥇','🥈','🥉'];
-      const classes = ['first','second','third'];
+      const body = document.getElementById('rankingBody');
 
-      podium.innerHTML = entries.slice(0,3).map((e,i) => `
-        <div class="podium-item podium-${classes[i]}">
+      // Podium top 3
+      const medals = ['🥇','🥈','🥉'];
+      const podiumClasses = ['first','second','third'];
+      const top3 = entries.slice(0, 3);
+
+      podium.innerHTML = top3.map((e, i) => `
+        <div class="podium-item podium-${podiumClasses[i]}">
           <span class="podium-medal">${medals[i]}</span>
-          <span class="podium-name">${esc(e.playerName)}</span>
+          <span class="podium-name">${escHtml(e.playerName)}</span>
           <span class="podium-score">${e.score.toLocaleString()}</span>
-        </div>`).join('');
+        </div>
+      `).join('');
 
-      body.innerHTML = entries.map((e,i) => `
+      // Full table
+      if (entries.length === 0) {
+        body.innerHTML = '<tr><td colspan="5" class="loading-row">Sin entradas aún. ¡Sé el primero!</td></tr>';
+        return;
+      }
+
+      body.innerHTML = entries.map((e, i) => `
         <tr class="${i < 3 ? 'top-row' : ''}">
-          <td class="rank-num">${i+1}</td>
-          <td class="rank-name">${esc(e.playerName)}</td>
+          <td class="rank-num">${i + 1}</td>
+          <td class="rank-name">${escHtml(e.playerName)}</td>
           <td class="rank-score">${e.score.toLocaleString()}</td>
           <td class="rank-correct">${e.correct ?? '-'}</td>
           <td class="rank-date">${e.date ?? '-'}</td>
-        </tr>`).join('');
+        </tr>
+      `).join('');
     }
 
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function escHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
 
     loadRanking();
   </script>
-  <script src="js/network.js"></script>
 </body>
 </html>

@@ -63,12 +63,15 @@ const G = {
   timeLeft:        15,
   answered:        false,
   pendingNext:     false,      // waiting for player to tap Next
-  timerMax:        15,
-  missedQs:        [],
 };
 
 const TIMER_MAX  = 15;
-const CIRCUMF    = 113;        // 2π × r=18
+const CIRCUMF    = 100;        // SVG pathLength normalized to 100
+const CATEGORY_IDS = {
+  cloud: 'catCloud',
+  code: 'catCode',
+  ai: 'catAI',
+};
 
 // ── Boot ───────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -95,12 +98,15 @@ function showCategoryScreen() {
 
   // Disable already-used categories
   ['cloud','code','ai'].forEach(cat => {
-    const btn = document.getElementById('cat' + cat.charAt(0).toUpperCase() + cat.slice(1));
+    const btn = document.getElementById(CATEGORY_IDS[cat]);
     if (!btn) return;
     if (G.usedCategories.includes(cat)) {
       btn.disabled = true;
+      btn.setAttribute('aria-disabled', 'true');
       btn.style.opacity = '0.35';
       btn.style.cursor = 'not-allowed';
+    } else {
+      btn.removeAttribute('aria-disabled');
     }
   });
 }
@@ -222,7 +228,6 @@ function selectAnswer(selectedIdx, correctIdx) {
     G.streak = 0;
     G.wrong++;
     G.lives--;
-    G.missedQs.push({ cat: G.currentCat, text: q.text, explanation: q.explanation });
     Audio.wrong();
     showFeedback('wrong', 0, q.explanation);
   }
@@ -246,7 +251,6 @@ function timeUp(q, correctIdx) {
   G.wrong++;
   G.lives--;
   G.totalAnswered++;
-  G.missedQs.push({ cat: G.currentCat, text: q.text, explanation: q.explanation });
 
   const btns = document.querySelectorAll('.option-btn');
   btns.forEach(b => b.disabled = true);
@@ -298,23 +302,6 @@ function endGame(won) {
   document.getElementById('goWrong').textContent   = G.wrong;
   document.getElementById('goBestStreak').textContent = G.bestStreak;
 
-  // Render missed questions
-  const missedContainer = document.getElementById('goMissedQs');
-  if (G.missedQs.length > 0) {
-    missedContainer.innerHTML = `
-      <div class="go-missed-title">📋 Preguntas fallidas (${G.missedQs.length})</div>
-      ${G.missedQs.map(q => `
-        <div class="go-missed-item">
-          <div class="go-missed-q">${escHtml(q.text)}</div>
-          <div class="go-missed-exp">💡 ${escHtml(q.explanation)}</div>
-        </div>
-      `).join('')}
-    `;
-    missedContainer.classList.remove('hidden');
-  } else {
-    missedContainer.classList.add('hidden');
-  }
-
   show('gameoverScreen');
   won ? Audio.win() : Audio.gameOver();
   submitScore();
@@ -326,7 +313,6 @@ function restartGame() {
     correct: 0, wrong: 0, totalAnswered: 0, round: 1,
     usedCategories: [], currentCat: null,
     currentQs: [], qIndex: 0, answered: false, pendingNext: false,
-    timerMax: 15, missedQs: [],
   });
   renderLives();
   updateScore();
@@ -335,9 +321,13 @@ function restartGame() {
 
   // Reset category buttons
   ['cloud','code','ai'].forEach(cat => {
-    const id = 'cat' + cat.charAt(0).toUpperCase() + cat.slice(1);
-    const btn = document.getElementById(id);
-    if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.style.cursor = ''; }
+    const btn = document.getElementById(CATEGORY_IDS[cat]);
+    if (btn) {
+      btn.disabled = false;
+      btn.removeAttribute('aria-disabled');
+      btn.style.opacity = '';
+      btn.style.cursor = '';
+    }
   });
 
   showCategoryScreen();
@@ -346,10 +336,9 @@ function restartGame() {
 
 // ── Timer ──────────────────────────────────────────────────────────────
 function startTimer(q, correctIdx) {
-  const timerMax = 15 + (q.level - 1) * 3; // 15s niv1 → 27s niv5
-  G.timeLeft  = timerMax;
-  G.timerMax  = timerMax;
+  G.timeLeft = TIMER_MAX;
   renderTimer();
+
   G.timerInterval = setInterval(() => {
     G.timeLeft--;
     renderTimer();
@@ -368,8 +357,10 @@ function stopTimer() {
 
 function renderTimer() {
   const t = G.timeLeft;
+  const timer = document.querySelector('.timer-wrap');
   document.getElementById('timerText').textContent = t;
-  const offset = CIRCUMF * (1 - t / G.timerMax);
+  timer.setAttribute('aria-label', `Tiempo restante: ${t} segundos`);
+  const offset = CIRCUMF * (1 - t / TIMER_MAX);
   const circle = document.getElementById('timerCircle');
   circle.style.strokeDashoffset = offset;
   circle.className = 'timer-fill' + (t <= 5 ? ' warning' : '');
@@ -401,7 +392,10 @@ function renderLives() {
 
 function updateProgress() {
   const pct = (G.totalAnswered / G.totalQuestions) * 100;
+  const track = document.getElementById('progressTrack');
   document.getElementById('progressFill').style.width = pct + '%';
+  track.setAttribute('aria-valuenow', G.totalAnswered);
+  track.setAttribute('aria-valuetext', `${G.totalAnswered} de ${G.totalQuestions} preguntas`);
   document.getElementById('progressLabel').textContent =
     `${G.totalAnswered} / ${G.totalQuestions}`;
 }
